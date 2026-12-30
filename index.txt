@@ -1,0 +1,22 @@
+1:"$Sreact.fragment"
+2:I[2010,[],""]
+3:I[8883,["39","static/chunks/app/error-9c4ab3b38e4777af.js"],"default"]
+4:I[3560,[],""]
+5:I[3467,[],"ClientPageRoot"]
+6:I[1607,["31","static/chunks/fd6175cd-5a6d908ba2e1f4f8.js","672","static/chunks/762ac046-d652de707489ca22.js","713","static/chunks/713-6f3fd9b3f9bc43bf.js","757","static/chunks/757-0ad67efdf565ea06.js","978","static/chunks/978-5ca3779b0f92c292.js","974","static/chunks/app/page-4fcf4b1ae74c8040.js"],"default"]
+9:I[4083,[],"OutletBoundary"]
+b:I[7506,[],"AsyncMetadataOutlet"]
+d:I[4083,[],"ViewportBoundary"]
+f:I[4083,[],"MetadataBoundary"]
+10:"$Sreact.suspense"
+12:I[6626,[],""]
+:HL["/ai-canvas-preview/_next/static/css/008a05b0ad6b854a.css","style"]
+:HL["/ai-canvas-preview/_next/static/css/cfaee4c83841785a.css","style"]
+0:{"P":null,"b":"k9Jrl0n0Y0prUHCzOPciR","p":"/ai-canvas-preview","c":["",""],"i":false,"f":[[["",{"children":["__PAGE__",{}]},"$undefined","$undefined",true],["",["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/ai-canvas-preview/_next/static/css/008a05b0ad6b854a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","link","1",{"rel":"stylesheet","href":"/ai-canvas-preview/_next/static/css/cfaee4c83841785a.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"className":"notranslate","lang":"zh-CN","suppressHydrationWarning":true,"translate":"no","children":[["$","head",null,{"children":["$","script",null,{"src":"/ai-canvas-preview/demo-fetch-shim.js"}]}],["$","body",null,{"className":"notranslate","suppressHydrationWarning":true,"translate":"no","children":["$","$L2",null,{"parallelRouterKey":"children","error":"$3","errorStyles":[],"errorScripts":[],"template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}],{"children":["__PAGE__",["$","$1","c",{"children":[["$","$L5",null,{"Component":"$6","searchParams":{},"params":{},"promises":["$@7","$@8"]}],null,["$","$L9",null,{"children":["$La",["$","$Lb",null,{"promise":"$@c"}]]}]]}],{},null,false]},null,false],["$","$1","h",{"children":[null,[["$","$Ld",null,{"children":"$Le"}],null],["$","$Lf",null,{"children":["$","div",null,{"hidden":true,"children":["$","$10",null,{"fallback":null,"children":"$L11"}]}]}]]}],false]],"m":"$undefined","G":["$12",[]],"s":false,"S":true}
+7:{}
+8:"$0:f:0:1:2:children:1:props:children:0:props:params"
+e:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+a:null
+13:I[8026,[],"IconMark"]
+c:{"metadata":[["$","title","0",{"children":"AI Canvas V4 · 在线预览"}],["$","meta","1",{"name":"description","content":"AI Canvas V4 Interactive UI Preview (Read-only Demo)"}],["$","meta","2",{"name":"google","content":"notranslate"}],["$","link","3",{"rel":"icon","href":"/ai-canvas-preview/icon.svg?21546c2c97b97b70","type":"image/svg+xml","sizes":"any"}],["$","$L13","4",{}]],"error":null,"digest":"$undefined"}
+11:"$c:metadata"

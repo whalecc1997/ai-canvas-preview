@@ -1,0 +1,321 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保真精修 · AI Canvas</title>
+<style>
+*{box-sizing:border-box}html,body{color-scheme:dark}body{margin:0;background:#131416;color:#eee;font:14px/1.55 "Microsoft YaHei",sans-serif}header,footer,.row{display:flex;align-items:center;gap:10px}header,footer{background:#1c1d20;padding:12px 20px;border-bottom:1px solid #343538}header b{font-size:18px}small,p{color:#a9adb4;font-size:12px;margin:5px 0}main{display:grid;grid-template-columns:minmax(0,1fr) 314px;height:calc(100dvh - 122px)}aside{padding:16px 20px;overflow:auto;background:#1c1d20}section{padding:12px 0;border-bottom:1px solid #36373c}button,.file,select{font:inherit;font-size:13px;background:#2b2d31;border:1px solid #404248;color:inherit;border-radius:8px;cursor:pointer;padding:7px 10px}button:hover,.file:hover{border-color:#c3dd8b}button:disabled{opacity:.36;cursor:default}select{width:100%;padding:9px;margin:6px 0}button.primary{background:#c3dd8b;color:#172407;font-weight:700}.spacer{flex:1}.file{display:inline-block;margin:5px 0}input[type=file],[hidden]{display:none!important}input[type=range]{width:100%}input{accent-color:#bdd681}#stage{min-height:0;position:relative;overflow:auto;display:flex;background:#101113;padding:16px}#pic{margin:auto;flex:none;position:relative}canvas{width:100%;height:100%;display:block}#ink{position:absolute;inset:0;touch-action:none;cursor:crosshair;opacity:.51}#note{font-size:13px;color:#cee6a0;overflow:auto;max-height:46px}#tag{color:#c3dd8b}footer{height:64px;border-top:1px solid #333}#msg{margin:auto;text-align:center;color:#acafb5}#msg .file{font-size:15px;padding:12px 20px}#src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row>*{flex:1}#ref-picker{max-height:220px;overflow-y:auto;display:grid;gap:6px;margin:6px 0}.ref-card{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:6px;background:#242529;border-color:#383a3f}.ref-card img{width:44px;height:44px;object-fit:cover;border-radius:7px;flex:none}.ref-card .ref-meta{min-width:0;display:grid;line-height:1.35}.ref-card .ref-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ref-card .ref-size,.ref-card .ref-badge{font-size:11px;color:#a9adb4}.ref-card.match .ref-badge{color:#a9d77c}.ref-card.upstream .ref-badge{color:#c3dd8b}.ref-card.selected{border-color:#c3dd8b;background:#30352a}.ref-card.mismatch{opacity:.68}#mode{font-weight:bold;color:#daedb6}#amount,#sz{color:#c3dd8b;float:right}#warning{color:#ffc098}aside,#stage,#ref-picker{scrollbar-width:thin;scrollbar-color:#45474c #191a1d}aside::-webkit-scrollbar,#stage::-webkit-scrollbar,#ref-picker::-webkit-scrollbar{width:6px;height:6px}aside::-webkit-scrollbar-track,#stage::-webkit-scrollbar-track,#ref-picker::-webkit-scrollbar-track{background:#191a1d}aside::-webkit-scrollbar-thumb,#stage::-webkit-scrollbar-thumb,#ref-picker::-webkit-scrollbar-thumb{background:#45474c;border-radius:8px}@media(max-width:740px){main{grid-template-columns:minmax(0,1fr) 244px}aside{padding:8px}header small{display:none}}
+</style>
+<header><b>保真精修</b><small>ImageCare　·　本地计算</small><span class="spacer"></span><span id="tag">当前成图</span><button hidden id="back">调整蒙版</button><button id="compare" disabled>查看处理前</button><button id="zoom">100%</button><button id="close" hidden>关闭</button></header>
+<main><div id="stage"><div id="msg"><label class="file" for="base">打开需要精修的成图</label><p>支持 8 位 sRGB 的 PNG、JPG、WebP</p></div><div id="pic" hidden><canvas id="view"></canvas><canvas id="ink"></canvas></div></div>
+<aside>
+<div id="src">尚未选择成图</div><label class="file" id="replace">更换成图<input type="file" id="base" accept="image/png,image/jpeg,image/webp"></label>
+<section>处理方式<select id="mode"><option value="color">氛围回正</option><option value="clean">轻清理</option><option value="paste">局部回贴</option></select><p id="help"></p>
+<div id="reference"><select id="list" hidden></select><div id="ref-picker"></div><div class="row"><label class="file" id="filelabel" for="ref">打开氛围参考图</label><input type="file" id="ref" accept="image/png,image/jpeg,image/webp"><img id="refpic" hidden alt="参考"></div><p id="rinfo"></p></div>
+<div id="amountbox">强度 <b id="amount">55%</b><input id="power" type="range" min="1" max="100" value="55"></div></section>
+<section>处理范围<select id="rule"><option value="protect">红色保护 · 保留当前图</option><option value="edit">绿色修改 · 只处理涂抹区</option><option value="full">整图试算 · 无保护</option></select>
+<div id="brush">画笔直径 <span id="sz">6%</span><input id="size" type="range" min="1" max="30" value="6">
+<div class="row"><button id="undo">撤销一笔</button><button id="reset">清空</button></div>
+<label class="file">导入黑白蒙版<input type="file" id="mask" accept="image/png,image/jpeg,image/webp"></label><p>导入时黑色保留当前图，白色处理。灰色按比例混合。直接在左侧绘制可补充保护或修改范围。</p></div><p id="warning"></p></section>
+<p>两图须同尺寸、构图对齐。只做局部颜色或纹理调整，不会恢复丢失的文字与结构。输出为 sRGB PNG。</p>
+</aside></main>
+<footer><div id="note" role="status">先打开需要精修的成图。</div><span class="spacer"></span><button id="cancel" hidden>取消计算</button><button id="go" class="primary">计算预览</button><button id="download" disabled>保存 PNG</button><button id="apply" class="primary" disabled hidden>添加为新节点</button></footer>
+<script id="core" type="text/plain">// Local ImageCare. Strict cleanup adapted from Mi-Ripple (MIT), see license below.
+function engine({w,h,base,ref,mask,mode,power},progress){
+ if(!Number.isInteger(w)||!Number.isInteger(h)||Math.min(w,h)<32||w*h>26000000||base.length!==4*w*h||!(power>=0&&power<=1)||!['color','clean','paste'].includes(mode))throw Error('尺寸或参数错误。')
+ if(mode!=='clean'&&ref?.length!==base.length)throw Error('两图尺寸必须相同。')
+ if(mask&&mask.length!==w*h)throw Error('蒙版尺寸有误。')
+ if(!mask&&mode==='paste')throw Error('局部回贴需要蒙版。')
+ const out=base.slice(), step=640, pad=mode==='clean'?72:32
+ const srgb=Array.from({length:256},(_,i)=>{let u=i/255;return u>.04045?((u+.055)/1.055)**2.4:u/12.92})
+ const f=x=>x>.008856?Math.cbrt(x):7.787*x+16/116, inv=x=>x>.2068966?x**3:(x-16/116)/7.787
+ const byte=x=>Math.min(255,Math.max(0,Math.round(x)))
+ const gamma=x=>byte(255*(x>.0031308?1.055*x**(1/2.4)-.055:12.92*x))
+ const smooth=(v,a,b)=>{let t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)}
+ let tiles=0
+ for(let y0=0;y0<h;y0+=step)for(let x0=0;x0<w;x0+=step){
+  const left=Math.max(0,x0-pad),top=Math.max(0,y0-pad),endX=Math.min(w,x0+step),endY=Math.min(h,y0+step)
+  const W=Math.min(w,endX+pad)-left,H=Math.min(h,endY+pad)-top,n=W*H
+  const arr=()=>new Float32Array(n)
+  const each=fn=>{for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++)fn(i,4*((y+top)*w+left+x))}
+  function low(a){
+   let b=arr()
+   for(let s=1;s<=16;s*=2)for(let axis=0;axis<2;axis++){
+    let stride=axis?1:W,len=axis?W:H
+    for(let i=0;i<n;i++){
+     let pos=axis?i%W:Math.floor(i/W)
+     b[i]=.5*a[i]+.25*(a[i-stride*Math.min(s,pos)]+a[i+stride*Math.min(s,len-1-pos)])
+    }
+    ;[a,b]=[b,a]
+   }
+   return a
+  }
+  function blur(a,s){
+   let r=Math.round(4*s),weights=Array.from({length:2*r+1},(_,j)=>Math.exp(-.5*((j-r)/s)**2)),sum=weights.reduce((x,y)=>x+y,0)
+   let b=arr(),c=arr()
+   for(let k=-r;k<=r;k++){
+    let mult=weights[k+r]/sum
+    for(let y=0;y<H;y++){
+     let q=y+k,j=(q<0?-q-1:q>=H?2*H-q-1:q)*W
+     for(let i=y*W,end=i+W;i<end;i++)b[i]+=a[j++]*mult
+    }
+   }
+   for(let k=-r;k<=r;k++){
+    let mult=weights[k+r]/sum
+    for(let y=0;y<n;y+=W){
+     let i=y
+     for(;i<y-k;i++)c[i]+=b[2*y-i-k-1]*mult
+     for(;i<y+W-Math.max(k,0);i++)c[i]+=b[i+k]*mult
+     for(;i<y+W;i++)c[i]+=b[2*(y+W)-i-k-1]*mult
+    }
+   }
+   return c
+  }
+  let channels=[arr(),arr(),arr()]
+  if(mode==='color'){
+   for(let k=0;k<3;k++){each((i,p)=>channels[k][i]=ref[p+k]-base[p+k]);channels[k]=low(channels[k])}
+  }
+  if(mode==='clean'){
+   let [L,A,B]=channels
+   each((i,p)=>{
+    let r=srgb[base[p]],g=srgb[base[p+1]],b=srgb[base[p+2]]
+    let xx=f((.412453*r+.357580*g+.180423*b)/.95047),yy=f(.212671*r+.715160*g+.072169*b),zz=f((.019334*r+.119193*g+.950227*b)/1.08883)
+    L[i]=116*yy-16;A[i]=500*(xx-yy);B[i]=200*(yy-zz)
+   })
+   let sm=blur(L,1.5),xx=arr(),yy=arr(),xy=arr(),mag=arr(),hp=blur(L,2)
+   for(let i=0;i<n;i++){
+    let x=i%W,dx=x===0?sm[i+1]-sm[i]:x===W-1?sm[i]-sm[i-1]:(sm[i+1]-sm[i-1])/2
+    let dy=i<W?sm[i+W]-sm[i]:i>=n-W?sm[i]-sm[i-W]:(sm[i+W]-sm[i-W])/2
+    xx[i]=dx*dx;yy[i]=dy*dy;xy[i]=dx*dy;mag[i]=Math.sqrt(dx*dx+dy*dy);hp[i]=(L[i]-hp[i])**2
+   }
+   xx=blur(xx,5);yy=blur(yy,5);xy=blur(xy,5);mag=blur(mag,2);hp=blur(hp,6)
+   for(let i=0;i<n;i++){
+    let t=xx[i]+yy[i]+1e-6,coh=Math.max(0,t*t-4*(xx[i]*yy[i]-xy[i]*xy[i]))/(t+1e-6)**2
+    sm[i]=(1-smooth(mag[i],.8,2.5))*(1-smooth(coh,.15,.45))*(1-smooth(Math.sqrt(hp[i]),1.8,4))
+   }
+   let weight=blur(sm,3)
+   for(let a of channels){let b=blur(a,1),c=blur(a,3);for(let i=0;i<n;i++)a[i]-=power*weight[i]*(b[i]-c[i])}
+   for(let i=0;i<n;i++){
+    let v=(Math.min(100,Math.max(0,L[i]))+16)/116,X=inv(v+A[i]/500)*.95047,Y=inv(v),Z=inv(Math.max(v-B[i]/200,0))*1.08883
+    L[i]=gamma(3.24048134*X-1.53715152*Y-.49853633*Z)
+    A[i]=gamma(-.96925495*X+1.87599*Y+.04155593*Z)
+    B[i]=gamma(.05564664*X-.20404134*Y+1.05731107*Z)
+   }
+  }
+  for(let y=y0;y<endY;y++)for(let x=x0;x<endX;x++){
+   const j=y*w+x,p=4*j,i=(y-top)*W+x-left,m=mask?mask[j]/255:1
+   if(!m)continue
+   for(let k=0;k<3;k++){
+    let val=base[p+k],candidate=mode==='clean'?channels[k][i]:mode==='color'?byte(val+power*channels[k][i]):ref[p+k]
+    out[p+k]=byte(val+m*(candidate-val))
+   }
+  }
+  progress(++tiles,Math.ceil(w/step)*Math.ceil(h/step))
+ }
+ return out
+}
+self.onmessage=e=>{try{let result=engine(e.data,(i,n)=>self.postMessage({i,n}));self.postMessage({result},[result.buffer])}catch(error){self.postMessage({error:error.message})}}
+</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),view=$('view'),ink=$('ink'),cx=view.getContext('2d',{willReadFrequently:true}),pen=ink.getContext('2d',{willReadFrequently:true})
+let w=0,h=0,base=null,ref=null,mask=null,paths=[],active=null,output=null,worker=null,before=false,zoom=false,connected=false,refs=[],saving=false,loading=0,rev=0,selectedRef=null
+function note(text,bad=false){$('note').textContent=text;$('note').style.color=bad?'#ffae99':'#cee6a0'}
+function send(type,extra={}){if(connected)parent.postMessage({scope:'ic-local',type,...extra},location.origin)}
+function fit(){
+ if(!w)return
+ let scale=zoom?1:Math.min(($('stage').clientWidth-34)/w,($('stage').clientHeight-34)/h,1)
+ $('pic').style.width=Math.max(1,Math.round(w*scale))+'px';$('pic').style.height=Math.max(1,Math.round(h*scale))+'px'
+ $('zoom').textContent=zoom?'适应':'100%'
+}
+new ResizeObserver(fit).observe($('stage'))
+$('zoom').onclick=()=>{zoom=!zoom;fit()}
+function update(){
+ $('back').hidden=!output;$('back').onclick=dirty; $('apply').disabled=$('download').disabled=!output||saving||!!loading
+ $('go').disabled=!!worker||saving||!!loading||!base
+ $('cancel').hidden=!worker;$('compare').disabled=!output
+ $('compare').textContent=before?'查看处理后':'查看处理前'
+ $('tag').textContent=output&&!before?'处理后':'当前成图'
+ $('brush').hidden=$('rule').value==='full'
+ ink.hidden=!!output||$('rule').value==='full'
+ $('warning').textContent=$('rule').value==='full'?'整图会影响标签和材质，请仔细对比。':$('rule').value==='protect'?'涂红产品、文字和已确认区域。':'涂绿需要处理的区域。'
+}
+function cancel(){if(worker)worker.terminate();worker=null}
+function dirty(){
+ rev++;cancel();if(output&&base)cx.putImageData(base,0,0)
+ output=null;before=false;update();if(base)note('调整范围后点击计算预览。')
+}
+function draw(){
+ pen.clearRect(0,0,w,h)
+ const protect=$('rule').value==='protect',color=protect?'#fc4358':'#4fea9b'
+ if(mask){
+  let m=pen.createImageData(w,h)
+  for(let i=0;i<mask.length;i++){let p=4*i;m.data[p]=protect?252:79;m.data[p+1]=protect?67:234;m.data[p+2]=protect?88:155;m.data[p+3]=protect?255-mask[i]:mask[i]}
+  pen.putImageData(m,0,0)
+ }
+ for(let a of paths){pen.lineCap=pen.lineJoin='round';pen.strokeStyle=color;pen.lineWidth=a.d;pen.beginPath();pen.moveTo(...a.pts[0]);for(let p of a.pts)pen.lineTo(...p);pen.lineTo(a.pts.at(-1)[0]+.001,a.pts.at(-1)[1]);pen.stroke()}
+}
+function point(e){let r=ink.getBoundingClientRect();return [(e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height]}
+ink.onpointerdown=e=>{
+ if(!base||active||loading||saving||e.button!==0)return
+ dirty();ink.setPointerCapture(e.pointerId);active={d:$('size').valueAsNumber*Math.min(w,h)/100,pts:[point(e)]};paths.push(active);draw()
+}
+ink.onpointermove=e=>{if(!active||!ink.hasPointerCapture(e.pointerId))return
+ let a=active.pts.at(-1),b=point(e);active.pts.push(b);pen.beginPath();pen.moveTo(...a);pen.lineTo(...b);pen.stroke()}
+ink.onlostpointercapture=ink.onpointercancel=()=>{active=null}
+$('reset').onclick=()=>{dirty();paths=[];mask=null;draw()}
+$('undo').onclick=()=>{dirty();paths.pop();draw()}
+$('rule').onchange=()=>{dirty();paths=[];draw()}
+$('size').oninput=()=>{$('sz').textContent=$('size').value+'%'}
+$('power').oninput=()=>{dirty();$('amount').textContent=$('power').value+'%'}
+$('mode').onchange=()=>{
+ let m=$('mode').value
+ $('reference').hidden=m==='clean';$('amountbox').hidden=m==='paste'
+ $('filelabel').textContent=m==='paste'?'打开局部修复图':'打开氛围参考图'
+ $('help').textContent=m==='clean'?'只减弱平滑区的小颗粒，建议 20%–45%。':m==='paste'?'将修复图的选定区域贴到当前成图。':'只借参考图的大范围明暗和色调，当前成图提供细节。'
+ $('power').value=m==='clean'?35:55;$('power').oninput()
+ if(m==='paste'&&$('rule').value==='full'){$('rule').value='edit';$('rule').onchange()}
+ document.querySelector('#rule option[value=full]').disabled=m==='paste'
+}
+$('mode').onchange()
+function renderRefs(){
+ const box=$('ref-picker');box.replaceChildren();if(!refs.length)return
+ const sized=refs.map((a,i)=>({ref:a,_i:i})),same=a=>w>0&&h>0&&a.width===w&&a.height===h
+ sized.sort((x,y)=>(same(y.ref)&&y.ref.isUpstream?1:0)-(same(x.ref)&&x.ref.isUpstream?1:0)||(same(y.ref)?1:0)-(same(x.ref)?1:0)||x._i-y._i)
+ for(const {ref:a,_i} of sized){
+  const ok=same(a),hasDim=a.width>0&&a.height>0
+  const card=document.createElement('button')
+  card.type='button'
+  card.className='ref-card'+(ok?' match':' mismatch')+(ok&&a.isUpstream?' upstream':'')+(selectedRef===_i?' selected':'')
+  card.innerHTML='<img alt=""><span class="ref-meta"><span class="ref-name"></span><span class="ref-size"></span><span class="ref-badge"></span></span>'
+  card.querySelector('img').src=a.thumb||a.url
+  card.querySelector('.ref-name').textContent=a.label
+  card.querySelector('.ref-size').textContent=hasDim?(a.width+' × '+a.height):'读取尺寸…'
+  card.querySelector('.ref-badge').textContent=ok?(a.isUpstream?'上游底图 · 同尺寸':'同尺寸 ✓'):(hasDim?'尺寸不符':'检测中')
+  card.onclick=()=>{selectedRef=_i;renderRefs();load('ref',a.url,a.label)}
+  box.append(card)
+  if(!hasDim&&!a._probing){
+   a._probing=true
+   const image=new Image()
+   image.onload=()=>{a.width=image.naturalWidth;a.height=image.naturalHeight;renderRefs();autoSelectRef()}
+   image.onerror=()=>{a.width=-1;a.height=-1;renderRefs()}
+   image.src=a.url
+  }
+ }
+}
+function autoSelectRef(){
+ if(!w||!h||loading||saving||$('mode').value==='clean'||selectedRef!==null)return
+ const matches=refs.map((a,i)=>({a,i})).filter(x=>x.a.width===w&&x.a.height===h)
+ const chosen=matches.find(x=>x.a.isUpstream)||(matches.length===1?matches[0]:null)
+ if(chosen){selectedRef=chosen.i;renderRefs();load('ref',chosen.a.url,chosen.a.label)}
+}
+async function load(kind,url,label){
+ if(loading||saving)return
+ let shouldAutoRef=false
+ loading++;dirty();note('正在读取原尺寸图片…')
+ try{
+  if(kind!=='base'&&!base)throw Error('请先打开要处理的成图。')
+  let img=new Image();img.src=url;await img.decode();let W=img.naturalWidth,H=img.naturalHeight
+  if(Math.min(W,H)<32||W*H>26000000||Math.max(W,H)>16384)throw Error('请用短边至少 32 像素、总像素不超过 2600 万的副本或局部图。')
+  if(kind!=='base'&&(W!==w||H!==h))throw Error('尺寸不一致。需要 '+w+' × '+h+'，当前为 '+W+' × '+H+'。请先对齐。')
+  let tmp=document.createElement('canvas');tmp.width=W;tmp.height=H
+  let c=tmp.getContext('2d');c.drawImage(img,0,0);let data=c.getImageData(0,0,W,H);tmp.width=1
+  for(let p=3;p<data.data.length;p+=4)if(data.data[p]!==255)throw Error('包含透明像素，请使用不透明合成图或灰度蒙版。')
+  if(kind==='base'){
+   base=data;ref=mask=null;paths=[];w=W;h=H;view.width=ink.width=w;view.height=ink.height=h
+   $('msg').hidden=true;$('pic').hidden=false;$('src').textContent=label+' · '+w+' × '+h
+   $('refpic').hidden=true;$('rinfo').textContent='';$('list').selectedIndex=0
+   cx.putImageData(data,0,0);fit();renderRefs();shouldAutoRef=true
+  }else if(kind==='ref'){
+   ref=data;$('refpic').src=url;$('refpic').hidden=false;$('rinfo').textContent=label+' · '+W+' × '+H
+  }else{
+   mask=new Uint8Array(W*H);for(let i=0;i<mask.length;i++)mask[i]=Math.round(data.data[i*4]*.299+data.data[i*4+1]*.587+data.data[i*4+2]*.114)
+   paths=[];$('rule').value='protect';draw()
+  }
+  note('图片已就绪。请核对保护范围。')
+ }catch(e){
+  if(kind==='ref'){ref=null;$('rinfo').textContent='';$('refpic').hidden=true;$('list').selectedIndex=0}
+  if(kind==='mask'){mask=null;paths=[];draw()}
+  if(kind==='base'&&!base)$('msg').textContent='无法读取当前图。'
+  note(e.message,true)
+ }finally{loading--;update()}
+ if(shouldAutoRef)autoSelectRef()
+}
+for(let k of ['base','ref','mask'])$(k).onchange=async e=>{
+ let f=e.target.files[0];e.target.value='';if(!f)return
+ if(k==='ref')$('list').selectedIndex=0
+ let url=URL.createObjectURL(f);await load(k,url,f.name);URL.revokeObjectURL(url)
+}
+$('list').onchange=()=>{let a=refs[$('list').selectedIndex-1];if(a){selectedRef=$('list').selectedIndex-1;load('ref',a.url,a.label)}else{selectedRef=null;dirty();ref=null;$('refpic').hidden=true;$('rinfo').textContent=''}renderRefs()}
+$('compare').onclick=()=>{if(output){before=!before;cx.putImageData(before?base:output,0,0);update()}}
+$('cancel').onclick=()=>{dirty();note('已取消。当前图没有改动。')}
+$('go').onclick=()=>{
+ dirty();let mode=$('mode').value,rule=$('rule').value,m=null
+ if(mode!=='clean'&&!ref)return note('请先选择参考图或修复图。',true)
+ if(rule!=='full'){
+  if(!paths.length&&!mask)return note('先在图中涂抹或导入黑白蒙版。',true)
+  let a=pen.getImageData(0,0,w,h).data;m=new Uint8Array(w*h)
+  for(let i=0;i<m.length;i++)m[i]=rule==='protect'?255-a[i*4+3]:a[i*4+3]
+  if(!m.some(v=>v>0)||!m.some(v=>v<255))return note('请保留部分区域，并指定要修改的区域。',true)
+ }
+ let workerURL=URL.createObjectURL(new Blob([$('core').textContent],{type:'text/javascript'}))
+ try{
+  worker=new Worker(workerURL)
+  worker.onmessage=({data})=>{
+   if(data.i){note('本地计算中　'+data.i+' / '+data.n);return}
+   cancel()
+   if(data.error){note(data.error,true);update();return}
+   output=new ImageData(data.result,w,h);cx.putImageData(output,0,0);update();note('预览已完成。检查字边、金属反光和肤色。')
+  }
+  worker.onerror=()=>{dirty();note('计算出错，请换局部图再试。',true)}
+  worker.postMessage({base:base.data,ref:mode==='clean'?null:ref.data,mode,mask:m,w,h,power:$('power').valueAsNumber/100})
+  note('正在本地计算，可随时取消…');update()
+ }catch(e){dirty();note(e.message,true)}finally{URL.revokeObjectURL(workerURL)}
+}
+function save(apply){
+ if(!output||saving)return
+ let name=$('mode').selectedOptions[0].textContent
+ before=false;cx.putImageData(output,0,0);saving=true;update()
+ let version=rev
+ view.toBlob(blob=>{
+  if(!blob||version!==rev){saving=false;note('预览已变化，请重试。',true);update();return}
+  if(apply)send('result',{blob,name})
+  else{let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);saving=false;update()}
+ },'image/png')
+}
+$('download').onclick=()=>save(false);$('apply').onclick=()=>save(true)
+$('close').onclick=()=>{if(!saving){cancel();send('close')}}
+window.addEventListener('keydown',e=>{if(e.key==='Escape')$('close').click()})
+if(parent!==window)window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==parent||e.data?.scope!=='ic-host')return
+ let d=e.data
+ if(d.type==='error'){saving=false;update();note(d.message,true);return}
+ if(connected||d.type!=='init')return
+ connected=true;$('replace').hidden=true;$('msg').textContent='读取成图…';$('apply').hidden=$('close').hidden=false
+ refs=d.refs;refs.forEach(a=>{a.width=a.width||0;a.height=a.height||0});$('list').hidden=true;renderRefs()
+ refs.forEach(a=>$('list').add(new Option(a.label)))
+ load('base',d.url,'当前成图')
+})
+</script></html>
+
+<!--
+MIT License
+
+Copyright (c) 2026 MIYANG Technology (Shanghai) Co., Ltd.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
